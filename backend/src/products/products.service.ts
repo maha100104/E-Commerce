@@ -37,18 +37,41 @@ export class ProductsService implements OnModuleInit {
       const items: any[] = data.products || [];
 
       if (items.length > 0) {
-        const productsToInsert = items.map((item: any) => ({
-          id: item.id,
-          title: item.title,
-          description: item.description || '',
-          price: Number(item.price) + 100,
-          discountPercentage: Number(item.discountPercentage || 0),
-          rating: Number(item.rating || 0),
-          stock: Number(item.stock || 0),
-          brand: item.brand || null,
-          category: item.category,
-          thumbnail: item.thumbnail
-        }));
+        const productsToInsert = items.map((item: any) => {
+          // Generate random expiry date
+          const now = new Date();
+          const daysToAdd = Math.floor(Math.random() * 90) + 1; // Random 1-90 days from now
+          const expiryDate = new Date(now);
+          expiryDate.setDate(expiryDate.getDate() + daysToAdd);
+          
+          // Some products should be expiring soon (10% chance)
+          const isExpiringSoon = Math.random() < 0.1;
+          if (isExpiringSoon) {
+            const soonDays = Math.floor(Math.random() * 7) + 1; // 1-7 days
+            expiryDate.setDate(now.getDate() + soonDays);
+          }
+          
+          // Some products should be expired (5% chance)
+          const isExpired = Math.random() < 0.05;
+          if (isExpired) {
+            const expiredDays = Math.floor(Math.random() * 30) + 1; // 1-30 days ago
+            expiryDate.setDate(now.getDate() - expiredDays);
+          }
+
+          return {
+            id: item.id,
+            title: item.title,
+            description: item.description || '',
+            price: Number(item.price) + 100,
+            discountPercentage: Number(item.discountPercentage || 0),
+            rating: Number(item.rating || 0),
+            stock: Number(item.stock || 0),
+            brand: item.brand || null,
+            category: item.category,
+            thumbnail: item.thumbnail,
+            expiryDate: expiryDate
+          };
+        });
 
         await db.insert(products).values(productsToInsert);
         console.log(`Seeded ${productsToInsert.length} products from DummyJSON successfully!`);

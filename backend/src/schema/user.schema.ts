@@ -29,7 +29,8 @@ export const products = mysqlTable("products", {
     category: varchar("category", { length: 100 }).notNull(),
     thumbnail: text("thumbnail"),
     isActive: boolean("is_active").default(true).notNull(),
-    offer: varchar("offer", { length: 255 })
+    offer: varchar("offer", { length: 255 }),
+    expiryDate: timestamp("expiry_date")
 });
 
 export const wishlist = mysqlTable("wishlist", {

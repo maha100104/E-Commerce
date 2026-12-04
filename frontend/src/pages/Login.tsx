@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { showToast } from '../utils/toast';
+import { api } from '../utils/api';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 export const LoginPage: React.FC = () => {
@@ -36,14 +37,7 @@ export const LoginPage: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
+      const response = await api.post('/auth/login', { email, password });
       const data = await response.json();
 
       if (!response.ok) {
@@ -186,14 +180,7 @@ export const RegisterPage: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name, email, password }),
-      });
-
+      const response = await api.post('/auth/register', { name, email, password });
       const data = await response.json();
 
       if (!response.ok) {
