@@ -20,7 +20,9 @@ async function runMigrations() {
 
   try {
     console.log("Running migrations...");
-    await migrate(db, { migrationsFolder: path.join(__dirname, "../drizzle-pg") });
+    const migrationsPath = path.join(__dirname, "../../drizzle-pg");
+    console.log("Migrations folder:", migrationsPath);
+    await migrate(db, { migrationsFolder: migrationsPath });
     console.log("Migrations completed successfully!");
   } catch (error) {
     console.error("Migration failed:", error);
