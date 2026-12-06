@@ -5,7 +5,7 @@ import axios from 'axios';
 async function axiosFetch(url: RequestInfo | URL, options: RequestInit = {}): Promise<Response> {
   let urlString = typeof url === 'string' ? url : (url as any).url || url.toString();
 
-  const apiUrl = import.meta.env.VITE_API_URL || '';
+  const apiUrl = import.meta.env.VITE_API_URL || 'https://ecommerce-backend-k84c.onrender.com';
   if (apiUrl && urlString.startsWith('/')) {
     // If it doesn't end with slash and urlString doesn't start with slash, handle it (urlString starts with '/' is verified)
     const normalizedApiUrl = apiUrl.endsWith('/') ? apiUrl.slice(0, -1) : apiUrl;
