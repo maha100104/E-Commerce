@@ -54,7 +54,6 @@ async function seedAdminUser() {
 
     if (checkResult.rows.length > 0) {
       console.log('Admin user already exists!');
-      await pool.end();
       return;
     }
 
