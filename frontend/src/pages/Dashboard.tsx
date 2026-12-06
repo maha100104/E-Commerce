@@ -34,7 +34,6 @@ export const DashboardPage: React.FC = () => {
   // Pagination states
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
   const [pageCursors, setPageCursors] = useState<string[]>(['']);
   const limit = 10;
 
@@ -67,7 +66,6 @@ export const DashboardPage: React.FC = () => {
         if (!res.ok) throw new Error('Failed to load products');
         const data = await res.json();
         setProducts(data.products || []);
-        setTotalCount(data.totalCount || 0);
         setTotalPages(data.totalPages || 1);
         if (data.pageCursors) {
           setPageCursors(data.pageCursors);
