@@ -1,3 +1,7 @@
+-- MySQL Database Setup (for Local Development Only)
+-- This file is for MySQL, not PostgreSQL
+-- For PostgreSQL (Render), see reset-postgres.sql
+
 ALTER USER 'root'@'localhost' IDENTIFIED BY 'Maha@123';
 CREATE USER IF NOT EXISTS 'jwt_user'@'localhost' IDENTIFIED BY 'Maha@123';
 CREATE USER IF NOT EXISTS 'jwt_user'@'%' IDENTIFIED BY 'Maha@123';
