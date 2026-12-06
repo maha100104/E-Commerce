@@ -1,5 +1,5 @@
-import mysql from "mysql2/promise";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -38,11 +38,31 @@ function loadEnv() {
 
 loadEnv();
 
-const connection = mysql.createPool({
-    host:process.env.DB_HOST,
-    port:Number(process.env.DB_PORT),
-    user:process.env.DB_USER,
-    password:process.env.DB_PASSWORD,
-    database:process.env.DB_NAME,
-})
-export const db = drizzle(connection);
+// Support both PostgreSQL (Render) and MySQL (Local)
+const isPostgres = process.env.DATABASE_URL?.includes('postgres') || process.env.DB_TYPE === 'postgres';
+
+let db: any;
+
+if (isPostgres) {
+  // PostgreSQL connection (for Render deployment)
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+  });
+  db = drizzle(pool);
+} else {
+  // MySQL connection (for local development)
+  const mysql = require('mysql2/promise');
+  const { drizzle: drizzleMysql } = require('drizzle-orm/mysql2');
+  
+  const connection = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  });
+  db = drizzleMysql(connection);
+}
+
+export { db };
