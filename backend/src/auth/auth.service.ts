@@ -262,6 +262,11 @@ export class AuthService {
             baseQuery.orderBy(desc(users.name));
         }
 
-        return baseQuery;
+        const usersList = await baseQuery;
+        
+        return {
+            users: usersList,
+            total: usersList.length
+        };
     }
 }
