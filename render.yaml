@@ -22,9 +22,9 @@ services:
     runtime: static
     region: singapore
     plan: free
-    rootDir: frontend
-    buildCommand: pnpm install && pnpm build
-    staticPublishPath: dist
+    rootDir: .
+    buildCommand: cd frontend && pnpm install && pnpm build
+    staticPublishPath: frontend/dist
 
 databases:
   - name: ecommerce-db
