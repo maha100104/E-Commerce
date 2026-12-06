@@ -4,9 +4,9 @@ services:
     runtime: node
     region: singapore
     plan: free
-    rootDir: backend
-    buildCommand: pnpm install && pnpm build
-    startCommand: pnpm start:prod
+    rootDir: .
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter backend build
+    startCommand: pnpm --filter backend start:prod
     envVars:
       - key: NODE_ENV
         value: production
