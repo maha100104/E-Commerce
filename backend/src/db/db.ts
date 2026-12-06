@@ -1,5 +1,3 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -43,26 +41,42 @@ const isPostgres = process.env.DATABASE_URL?.includes('postgres') || process.env
 
 let db: any;
 
-if (isPostgres) {
-  // PostgreSQL connection (for Render deployment)
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
-  });
-  db = drizzle(pool);
-} else {
-  // MySQL connection (for local development)
-  const mysql = require('mysql2/promise');
-  const { drizzle: drizzleMysql } = require('drizzle-orm/mysql2');
-  
-  const connection = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-  });
-  db = drizzleMysql(connection);
+try {
+  if (isPostgres) {
+    // PostgreSQL connection (for Render deployment)
+    console.log('Initializing PostgreSQL connection...');
+    console.log('DATABASE_URL exists:', !!process.env.DATABASE_URL);
+    console.log('NODE_ENV:', process.env.NODE_ENV);
+    
+    const { drizzle } = require("drizzle-orm/node-postgres");
+    const { Pool } = require("pg");
+    
+    const pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+    });
+    
+    db = drizzle(pool);
+    console.log('PostgreSQL connection initialized successfully');
+  } else {
+    // MySQL connection (for local development)
+    console.log('Initializing MySQL connection...');
+    const mysql = require('mysql2/promise');
+    const { drizzle: drizzleMysql } = require('drizzle-orm/mysql2');
+    
+    const connection = mysql.createPool({
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+    });
+    db = drizzleMysql(connection);
+    console.log('MySQL connection initialized successfully');
+  }
+} catch (error) {
+  console.error('Failed to initialize database connection:', error);
+  throw error;
 }
 
 export { db };
