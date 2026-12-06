@@ -18,6 +18,7 @@ interface Product {
   thumbnail: string;
   isActive: boolean;
   offer?: string;
+  expiryDate?: string;
 }
 
 interface ProductForm {
@@ -31,6 +32,7 @@ interface ProductForm {
   thumbnail: string;
   isActive: boolean;
   offer: string;
+  expiryDate: string;
 }
 
 export const AdminProductsPage: React.FC = () => {
@@ -61,6 +63,7 @@ export const AdminProductsPage: React.FC = () => {
     thumbnail: '',
     isActive: true,
     offer: '',
+    expiryDate: '',
   });
 
   // Delete confirmation states
@@ -138,6 +141,7 @@ export const AdminProductsPage: React.FC = () => {
       thumbnail: '',
       isActive: true,
       offer: '',
+      expiryDate: '',
     });
     setIsModalOpen(true);
   };
@@ -161,6 +165,7 @@ export const AdminProductsPage: React.FC = () => {
       thumbnail: product.thumbnail || '',
       isActive: product.isActive,
       offer: product.offer || '',
+      expiryDate: product.expiryDate ? product.expiryDate.split('T')[0] : '',
     });
     setIsModalOpen(true);
   };
@@ -229,7 +234,7 @@ export const AdminProductsPage: React.FC = () => {
     }
 
     try {
-      const { title, description, category, brand, thumbnail, isActive, offer } = formValues;
+      const { title, description, category, brand, thumbnail, isActive, offer, expiryDate } = formValues;
       const payload = {
         title: title.trim(),
         description: description.trim(),
@@ -240,7 +245,8 @@ export const AdminProductsPage: React.FC = () => {
         stock: stockNum,
         thumbnail: thumbnail.trim(),
         isActive,
-        offer: offer.trim() || null
+        offer: offer.trim() || null,
+        expiryDate: expiryDate.trim() || null
       };
 
       let res;
@@ -600,6 +606,17 @@ export const AdminProductsPage: React.FC = () => {
                       className="w-full px-3.5 py-2.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] text-xs outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-glow)] transition-all"
                       placeholder="e.g. Buy 1 Get 1 Free, Flat 25% Off"
                       value={formValues.offer}
+                      onChange={handleFormChange}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Expiry Date (Optional)</label>
+                    <input
+                      type="date"
+                      name="expiryDate"
+                      className="w-full px-3.5 py-2.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] text-xs outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-glow)] transition-all"
+                      value={formValues.expiryDate}
                       onChange={handleFormChange}
                     />
                   </div>
