@@ -245,7 +245,7 @@ export class AuthService {
             baseQuery.where(and(...conditions));
         }
 
-        baseQuery.groupBy(users.id);
+        baseQuery.groupBy(users.id, logins.loginAt);
 
         const sortBy = query.sortBy || 'newest';
         if (sortBy === 'newest') {
