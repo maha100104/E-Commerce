@@ -235,7 +235,7 @@ export class AuthService {
                 role: users.role,
                 createdAt: users.createdAt,
                 lastUsedDate: sql<string>`COALESCE(${logins.loginAt}, ${users.createdAt})`,
-                orderCount: sql<number>`count(${orders.id})`
+                orderCount: sql<number>`count(CASE WHEN ${orders.isActive} = true THEN 1 END)`
             })
             .from(users)
             .leftJoin(logins, eq(users.id, logins.id))

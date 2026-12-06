@@ -17,15 +17,6 @@ services:
       - key: JWT_SECRET
         generateValue: true
 
-  - type: web
-    name: ecommerce-frontend
-    runtime: static
-    region: singapore
-    plan: free
-    rootDir: .
-    buildCommand: cd frontend && pnpm install && pnpm build
-    staticPublishPath: frontend/dist
-
 databases:
   - name: ecommerce-db
     databaseName: ecommerce

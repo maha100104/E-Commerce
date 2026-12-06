@@ -51,7 +51,7 @@ export const AdminUsersPage: React.FC = () => {
       const res = await fetchWithAuth(url);
       if (!res.ok) throw new Error('Failed to load users');
       const data = await res.json();
-      setUsersList(data || []);
+      setUsersList(data.users || []);
     } catch (err: any) {
       console.error(err);
       showToast.error(err.message || 'Failed to load users');

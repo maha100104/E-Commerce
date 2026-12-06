@@ -1,5 +1,5 @@
-import { Controller, Post, Body, UseGuards, BadRequestException } from '@nestjs/common';
 import { JwtAuthGuard } from '../guard/jwt-auth-guard';
+import { Controller, Post, Body, UseGuards, BadRequestException } from '@nestjs/common';
 
 interface PaymentBody {
   method: 'credit' | 'debit' | 'upi';

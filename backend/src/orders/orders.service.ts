@@ -32,34 +32,59 @@ export class OrdersService implements OnModuleInit {
   }
 
   async createOrder(userId: number, body: any) {
-    const { totalAmount, txnId, paymentMethod, addressId, items } = body;
+    try {
+      const { totalAmount, txnId, paymentMethod, addressId, items } = body;
 
-    const [inserted] = await db.insert(orders).values({
-      userId,
-      totalAmount,
-      txnId,
-      paymentMethod,
-      addressId: addressId || null,
-      status: 'ordered',
-    }).$returningId();
+      console.log('Creating order for userId:', userId);
+      console.log('Order data:', JSON.stringify({ totalAmount, txnId, paymentMethod, addressId, items }, null, 2));
 
-    const orderId = inserted.id;
+      // Insert order without returning
+      await db.insert(orders).values({
+        userId,
+        totalAmount,
+        txnId,
+        paymentMethod,
+        addressId: addressId || null,
+        status: 'ordered',
+        isActive: true,
+      });
 
-    if (items && items.length > 0) {
-      console.log("createOrder items payload:", JSON.stringify(items, null, 2));
-      await db.insert(orderItems).values(
-        items.map((item: any) => ({
-          orderId,
-          productId: item.productId || null,
-          quantity: item.quantity,
-          price: item.price,
-          title: item.title,
-          thumbnail: item.thumbnail || null,
-        }))
-      );
+      console.log('Order inserted, now fetching ID...');
+
+      // Query for the order we just created using unique txnId
+      const createdOrders = await db
+        .select()
+        .from(orders)
+        .where(eq(orders.txnId, txnId))
+        .limit(1);
+
+      if (!createdOrders || createdOrders.length === 0) {
+        throw new Error('Order was inserted but could not be retrieved');
+      }
+
+      const orderId = createdOrders[0].id;
+      console.log('Order created with ID:', orderId);
+
+      if (items && items.length > 0) {
+        console.log("createOrder items payload:", JSON.stringify(items, null, 2));
+        await db.insert(orderItems).values(
+          items.map((item: any) => ({
+            orderId,
+            productId: item.productId || null,
+            quantity: item.quantity,
+            price: item.price,
+            title: item.title,
+            thumbnail: item.thumbnail || null,
+          }))
+        );
+        console.log('Order items inserted successfully');
+      }
+
+      return { message: 'Order placed successfully', orderId, txnId };
+    } catch (error) {
+      console.error('Error creating order:', error);
+      throw error;
     }
-
-    return { message: 'Order placed successfully', orderId, txnId };
   }
 
   async getOrders(userId: number, role?: string, search?: string, status?: string, priceMin?: string, priceMax?: string) {

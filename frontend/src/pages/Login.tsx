@@ -16,13 +16,17 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   const registeredEmail = location.state?.registeredEmail;
+  const [toastShown, setToastShown] = React.useState(false);
 
   // Show register toast once if just navigated from register
   React.useEffect(() => {
-    if (registeredEmail) {
+    if (registeredEmail && !toastShown) {
       showToast.success('Registration successful! Please login.');
+      setToastShown(true);
+      // Clear the state to prevent toast on page refresh
+      window.history.replaceState({}, document.title);
     }
-  }, [registeredEmail]);
+  }, [registeredEmail, toastShown]);
 
   // Redirect if already logged in
   React.useEffect(() => {
@@ -188,7 +192,6 @@ export const RegisterPage: React.FC = () => {
       }
 
       localStorage.setItem(`user_name_${email.toLowerCase()}`, name);
-      showToast.success('Registration successful!');
       navigate('/login', { state: { registeredEmail: email } });
     } catch (err: any) {
       setError(err.message || 'An error occurred during registration.');

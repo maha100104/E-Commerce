@@ -134,7 +134,7 @@ export const StoreLayout: React.FC<StoreLayoutProps> = ({
       }
 
       // Save order to backend
-      await fetchWithAuth('/orders', {
+      const orderRes = await fetchWithAuth('/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -151,6 +151,12 @@ export const StoreLayout: React.FC<StoreLayoutProps> = ({
           })),
         }),
       });
+
+      if (!orderRes.ok) {
+        const orderError = await orderRes.json();
+        setPaymentError(orderError?.message || 'Failed to create order. Please contact support.');
+        return;
+      }
 
       // Simulate payment processing loader for 2.5 seconds
       await new Promise((resolve) => setTimeout(resolve, 2500));
